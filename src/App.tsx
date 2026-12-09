@@ -12,7 +12,7 @@ function readOpenedDays(year: number): number[] {
   }
 }
 
-function AdventCard({ day, opened, unlockedDay, onOpen }: { day: AdventDay; opened: boolean; unlockedDay: number; onOpen: () => void }) {
+function AdventCard({ day, opened, unlockedDay, isToday, onOpen }: { day: AdventDay; opened: boolean; unlockedDay: number; isToday: boolean; onOpen: () => void }) {
   const isLocked = day.day > unlockedDay;
   return (
     <button
@@ -20,10 +20,10 @@ function AdventCard({ day, opened, unlockedDay, onOpen }: { day: AdventDay; open
       type="button"
       onClick={onOpen}
       disabled={isLocked}
-      aria-label={isLocked ? `Día ${day.day}, bloqueado hasta el ${day.day} de diciembre` : opened ? `Día ${day.day}, volver a ver` : `Abrir el día ${day.day}`}
+      aria-label={isLocked ? `Día ${day.day}, bloqueado hasta el ${day.day} de diciembre` : opened ? `${day.weekday} ${day.day}: volver a ver ${day.title}` : `Abrir ${day.weekday} ${day.day}: ${day.title}`}
     >
       <span className="card-topline"><span>DICIEMBRE</span><span>{opened ? <Check size={15} aria-hidden="true" /> : isLocked ? <LockKeyhole size={15} aria-hidden="true" /> : '· · ·'}</span></span>
-      <span className="card-symbol" aria-hidden="true">{day.symbol}</span>
+      <span className="card-symbol" aria-hidden="true">{opened && !isToday ? day.symbol : '?'}</span>
       <span className="card-number">{String(day.day).padStart(2, '0')}</span>
       <span className="card-caption">{isLocked ? 'Próximamente' : opened ? 'Abierto' : 'Descubrir'}</span>
     </button>
@@ -37,11 +37,10 @@ function SurpriseDialog({ day, onClose }: { day: AdventDay; onClose: () => void 
         <Dialog.Backdrop className="dialog-backdrop" />
         <Dialog.Popup className={`surprise-dialog card-${day.color}`}>
           <Dialog.Close className="dialog-close" aria-label="Cerrar"><X size={20} /></Dialog.Close>
-          <span className="dialog-eyebrow"><Sparkles size={14} aria-hidden="true" /> TU DETALLE DE HOY · DÍA {String(day.day).padStart(2, '0')}</span>
+          <span className="dialog-eyebrow"><Sparkles size={14} aria-hidden="true" /> {day.weekday.toUpperCase()} {String(day.day).padStart(2, '0')} · TU PLAN DE HOY</span>
           <span className="dialog-symbol" aria-hidden="true">{day.symbol}</span>
           <Dialog.Title className="surprise-title">{day.title}</Dialog.Title>
           <p className="dialog-message">{day.message}</p>
-          <div className="dialog-prompt"><span>UN PEQUEÑO PLAN</span><p>{day.prompt}</p></div>
           <Dialog.Close className="dialog-done">Me lo guardo <Check size={16} aria-hidden="true" /></Dialog.Close>
         </Dialog.Popup>
       </Dialog.Portal>
@@ -120,7 +119,7 @@ export default function App() {
         )}
 
         <div className="calendar-grid" role="group" aria-label="Días del calendario de adviento">
-          {adventDays.map((day) => <AdventCard key={day.day} day={day} opened={openedDays.includes(day.day)} unlockedDay={unlockedDay} onOpen={() => openDay(day)} />)}
+          {adventDays.map((day) => <AdventCard key={day.day} day={day} opened={openedDays.includes(day.day)} unlockedDay={unlockedDay} isToday={now.getMonth() === 11 && now.getDate() === day.day} onOpen={() => openDay(day)} />)}
         </div>
         <p className="calendar-hint"><LockKeyhole size={13} aria-hidden="true" /> Las ventanas se desbloquean día a día <span>·</span> Vuelve mañana para descubrir la siguiente</p>
       </section>
